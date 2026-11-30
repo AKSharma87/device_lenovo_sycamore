@@ -1,0 +1,111 @@
+DEVICE_PATH := device/lenovo/sycamore
+
+# Architecture
+TARGET_ARCH := arm64
+TARGET_ARCH_VARIANT := armv8-2a
+TARGET_CPU_ABI := arm64-v8a
+TARGET_CPU_ABI2 :=
+TARGET_CPU_VARIANT := generic
+TARGET_CPU_VARIANT_RUNTIME := armv8-2a
+
+# Inline Kernel Build (Vendor kernel-5.15 + MediaTek external modules)
+BOARD_KERNEL_IMAGE_NAME := Image.lz4
+BOARD_VENDOR_KERNEL_MODULES += \
+    $(shell find $(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/staging -name "*.ko" 2>/dev/null)
+TARGET_KERNEL_SOURCE := kernel-5.15
+TARGET_KERNEL_ARCH := arm64
+TARGET_KERNEL_CLANG_COMPILE := true
+TARGET_KERNEL_CLANG_VERSION := r450784d
+TARGET_KERNEL_LLVM_BINUTILS := true
+TARGET_KERNEL_CROSS_COMPILE := aarch64-linux-gnu-
+TARGET_KERNEL_CONFIG := \
+    gki_defconfig \
+    mgk_64_k515_defconfig \
+    entry_level.config \
+    userdebug.config
+
+# Include custom inline build & external MediaTek module targets
+-include $(DEVICE_PATH)/kernel/mtk_inline_kernel.mk
+
+# Trigger inline kernel/module build before bootimage and vendor_dlkmimage
+$(INSTALLED_KERNEL_TARGET): mtk_kernel_build
+$(INSTALLED_VENDOR_DLKMIMAGE_TARGET): mtk_kernel_build
+
+# Bootloader & Kernel (Linux 5.15 GKI, Android Boot Header v4)
+BOARD_BOOTIMG_HEADER_VERSION := 4
+BOARD_KERNEL_CMDLINE := bootopt=beta buildvariant=user
+BOARD_KERNEL_BASE := 0x40078000
+BOARD_KERNEL_PAGESIZE := 2048
+BOARD_KERNEL_OFFSET := 0x00008000
+BOARD_RAMDISK_OFFSET := 0x07c08000
+BOARD_TAGS_OFFSET := 0x07c08000
+BOARD_DTB_OFFSET := 0x07c08000
+BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOTIMG_HEADER_VERSION)
+BOARD_MKBOOTIMG_ARGS += --base $(BOARD_KERNEL_BASE)
+BOARD_MKBOOTIMG_ARGS += --pagesize $(BOARD_KERNEL_PAGESIZE)
+BOARD_MKBOOTIMG_ARGS += --kernel_offset $(BOARD_KERNEL_OFFSET)
+BOARD_MKBOOTIMG_ARGS += --ramdisk_offset $(BOARD_RAMDISK_OFFSET)
+BOARD_MKBOOTIMG_ARGS += --tags_offset $(BOARD_TAGS_OFFSET)
+BOARD_MKBOOTIMG_ARGS += --dtb_offset $(BOARD_DTB_OFFSET)
+TARGET_NO_KERNEL := false
+TARGET_NO_RECOVERY := false
+BOARD_USES_RECOVERY_AS_BOOT := false
+
+# Partitions & Filesystems (Virtual A/B, erofs logical partitions, f2fs userdata)
+BOARD_FLASH_BLOCK_SIZE := 131072
+BOARD_SUPER_PARTITION_SIZE := 9126805504
+BOARD_SUPER_PARTITION_GROUPS := main
+BOARD_MAIN_SIZE := 9122611200
+BOARD_MAIN_PARTITION_LIST := \
+    system \
+    system_ext \
+    vendor \
+    product \
+    vendor_dlkm \
+    odm_dlkm \
+    system_dlkm
+
+BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := erofs
+BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := erofs
+BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := erofs
+BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := erofs
+BOARD_VENDOR_DLKMIMAGE_FILE_SYSTEM_TYPE := erofs
+BOARD_ODM_DLKMIMAGE_FILE_SYSTEM_TYPE := erofs
+BOARD_SYSTEM_DLKMIMAGE_FILE_SYSTEM_TYPE := erofs
+
+TARGET_COPY_OUT_SYSTEM_EXT := system_ext
+TARGET_COPY_OUT_VENDOR := vendor
+TARGET_COPY_OUT_PRODUCT := product
+TARGET_COPY_OUT_VENDOR_DLKM := vendor_dlkm
+TARGET_COPY_OUT_ODM_DLKM := odm_dlkm
+TARGET_COPY_OUT_SYSTEM_DLKM := system_dlkm
+
+BOARD_USERDATAIMAGE_FILE_SYSTEM_TYPE := f2fs
+BOARD_PERSISTIMAGE_FILE_SYSTEM_TYPE := ext4
+
+# Android Verified Boot (AVB)
+BOARD_AVB_ENABLE := true
+BOARD_AVB_VBMETA_SYSTEM := system system_ext
+BOARD_AVB_VBMETA_SYSTEM_KEY_PATH := external/avb/test/data/testkey_rsa2048.pem
+BOARD_AVB_VBMETA_SYSTEM_ALGORITHM := SHA256_RSA2048
+BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX := $(PLATFORM_SECURITY_PATCH_TIMESTAMP)
+BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX_LOCATION := 1
+
+BOARD_AVB_VBMETA_VENDOR := vendor odm
+BOARD_AVB_VBMETA_VENDOR_KEY_PATH := external/avb/test/data/testkey_rsa2048.pem
+BOARD_AVB_VBMETA_VENDOR_ALGORITHM := SHA256_RSA2048
+BOARD_AVB_VBMETA_VENDOR_ROLLBACK_INDEX := $(PLATFORM_SECURITY_PATCH_TIMESTAMP)
+BOARD_AVB_VBMETA_VENDOR_ROLLBACK_INDEX_LOCATION := 2
+
+# Display & Graphics
+TARGET_SCREEN_DENSITY := 320
+BOARD_USERIMAGES_USE_EXT2 := true
+BOARD_USERIMAGES_USE_EXT4 := true
+BOARD_USERIMAGES_USE_F2FS := true
+
+# Sepolicy & VINTF
+BOARD_VINTF_ENFORCE := true
+TARGET_SELINUX_VERSION := 33
+
+# Inherit vendor board configuration
+-include vendor/lenovo/sycamore/BoardConfigVendor.mk

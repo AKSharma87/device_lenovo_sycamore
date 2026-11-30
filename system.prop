@@ -1,0 +1,18 @@
+# Display & Refresh Rate
+ro.surface_flinger.has_HDR_display=false
+ro.surface_flinger.protected_contents=true
+ro.surface_flinger.use_color_management=true
+persist.sys.sf.color_saturation=1.0
+ro.config.lgsi.default_refreshrate=90
+
+# Media & Audio
+ro.audio.silent=0
+ro.config.vc_call_vol_steps=7
+persist.vendor.audio.dolby.ds.enabled=true
+
+# Telephony & Connectivity (DSDS / 5G capability)
+persist.radio.multisim.config=dsds
+ro.telephony.default_network=23,23
+persist.dbg.volte_avail_ovr=1
+persist.dbg.vt_avail_ovr=1
+persist.dbg.wfc_avail_ovr=1

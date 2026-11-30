@@ -1,0 +1,9 @@
+# Lenovo TB336ZU (sycamore / MT6835) vendor property contexts
+
+vendor.all.modules.ready                    u:object_r:vendor_init_prop:s0
+ro.vendor.tee.type                          u:object_r:vendor_security_patch_level_prop:s0
+ro.vendor.lenovo.model                      u:object_r:vendor_build_prop:s0
+ro.vendor.lenovo.device                     u:object_r:vendor_build_prop:s0
+persist.vendor.lenovo.keyboard.enabled      u:object_r:vendor_persist_type:s0
+persist.vendor.lenovo.stylus.enabled        u:object_r:vendor_persist_type:s0
+persist.vendor.audio.dolby.ds.enabled       u:object_r:vendor_audio_prop:s0

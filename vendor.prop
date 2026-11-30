@@ -1,0 +1,22 @@
+# MediaTek MT6835 & Kernel 5.15 GKI
+ro.hardware=mt6835
+ro.hardware.egl=meow
+ro.hardware.vulkan=mali
+ro.board.platform=mt6835
+ro.mediatek.platform=MT6835
+ro.vendor.kernel.version=5.15
+
+# Display & Density
+ro.sf.lcd_density=320
+
+# Beanpod (Microtrust) TEE & Security
+ro.vendor.tee.type=beanpod
+ro.hardware.keystore=beanpod
+ro.hardware.gatekeeper=beanpod
+
+# Lenovo Hardware & Accessory Services
+ro.vendor.lenovo.model=TB336ZU
+ro.vendor.lenovo.device=sycamore
+persist.vendor.lenovo.keyboard.enabled=true
+persist.vendor.lenovo.stylus.enabled=true
+

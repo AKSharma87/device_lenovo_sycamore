@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Default LineageOS refresh rate settings for TB336ZU (90Hz max) -->
+    <integer name="config_defaultPeakRefreshRate">90</integer>
+    <integer name="config_defaultRefreshRate">90</integer>
+    <integer name="config_minRefreshRate">60</integer>
+
+    <!-- Hardware key / capacitive button bitmask (0 = on-screen navigation bar) -->
+    <integer name="config_deviceHardwareKeys">0</integer>
+    <integer name="config_deviceHardwareWakeKeys">0</integer>
+
+    <!-- Enable LineageOS performance profiles and trust/security checks -->
+    <bool name="config_haveSystemProfile">true</bool>
+</resources>

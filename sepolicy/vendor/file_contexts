@@ -1,0 +1,24 @@
+# Lenovo TB336ZU (sycamore / MT6835) vendor file contexts
+
+# Custom Lenovo & MediaTek block/mount paths
+/dev/block/by-name/lenovocust               u:object_r:block_device:s0
+/dev/block/by-name/lenovoraw                u:object_r:block_device:s0
+/dev/block/lenovocust                       u:object_r:block_device:s0
+/dev/block/lenovoraw                        u:object_r:block_device:s0
+/lenovocust(/.*)?                           u:object_r:mnt_vendor_file:s0
+/lenovoraw(/.*)?                            u:object_r:mnt_vendor_file:s0
+
+# Vendor data directories created in init.mt6835.rc
+/data/vendor/thh(/.*)?                      u:object_r:vendor_data_file:s0
+/data/vendor/nvram(/.*)?                    u:object_r:nvram_data_file:s0
+
+# Beanpod (Microtrust) TEE & Lenovo HAL executables
+/vendor/bin/teei_daemon                     u:object_r:tee_exec:s0
+/vendor/bin/init_thh                        u:object_r:tee_exec:s0
+/vendor/bin/hw/vendor\.microtrust\.hardware\.thh@2\.0-service  u:object_r:hal_thh_default_exec:s0
+/vendor/bin/hw/android\.hardware\.security\.keymint@2\.0-service\.beanpod  u:object_r:hal_keymint_default_exec:s0
+/vendor/bin/hw/vendor\.lenovo\.hardware\.keyboard-service      u:object_r:hal_keyboard_lenovo_exec:s0
+/vendor/bin/hw/vendor\.lenovo\.hardware\.battery-service       u:object_r:hal_battery_lenovo_exec:s0
+/vendor/bin/hw/vendor\.lenovo\.hardware\.display-service       u:object_r:hal_display_lenovo_exec:s0
+/vendor/bin/hw/vendor\.lenovo\.hardware\.touchscreen-service   u:object_r:hal_touchscreen_lenovo_exec:s0
+/vendor/bin/hw/vendor\.lenovo\.hardware\.usb-service           u:object_r:hal_usb_lenovo_exec:s0
