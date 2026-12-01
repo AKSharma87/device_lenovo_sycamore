@@ -1,0 +1,12 @@
+<manifest version="8.0" type="device" target-level="202404">
+    <hal format="hidl">
+        <name>vendor.mediatek.hardware.mtkradioex</name>
+        <transport>hwbinder</transport>
+        <version>3.0</version>
+        <interface>
+            <name>IMtkRadioEx</name>
+            <instance>slot1</instance>
+        </interface>
+    </hal>
+</manifest>
+

@@ -1,22 +1,23 @@
-# Inherit from AOSP 64-bit base configuration
-$(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
+# Inherit from those products. Most specific first.
+$(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/full_base.mk)
 
-# Inherit device configuration
+# Inherit from sycamore device
 $(call inherit-product, device/lenovo/sycamore/device.mk)
 
-# Inherit common LineageOS tablet configuration
-$(call inherit-product, vendor/lineage/config/common_full_tablet_wifionly.mk)
+# Inherit some common Lineage stuff (TB336ZU supports 5G/VoiceCall, so use phone config)
+$(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 
-# Product identity
 PRODUCT_NAME := lineage_sycamore
 PRODUCT_DEVICE := sycamore
-PRODUCT_MANUFACTURER := LENOVO
+PRODUCT_MANUFACTURER := Lenovo
 PRODUCT_BRAND := Lenovo
-PRODUCT_MODEL := TB336ZU
+PRODUCT_MODEL := Lenovo TB336ZU
 
+PRODUCT_CHARACTERISTICS := tablet
 PRODUCT_GMS_CLIENTID_BASE := android-lenovo
 
-# Build fingerprint & description overrides
 PRODUCT_BUILD_PROP_OVERRIDES += \
-    BuildDesc="TB336ZU-user 15 AP3A.240905.015.A2 251105_541 release-keys" \
-    BuildFingerprint=Lenovo/TB336ZU/TB336ZU:15/AP3A.240905.015.A2/251105_541:user/release-keys
+    BuildDesc="TB336ZU-user 15 AP3A.240905.015.A2 release-keys" \
+    BuildFingerprint=Lenovo/TB336ZU/sycamore:15/AP3A.240905.015.A2/ZUI_17.0:user/release-keys
+
