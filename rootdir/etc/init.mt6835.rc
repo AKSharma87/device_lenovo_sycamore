@@ -1,0 +1,123 @@
+# Lenovo TB336ZU (sycamore / MT6835) init script for LineageOS 22 (Android 15)
+
+on early-init
+    # Mount points for Lenovo custom/raw partitions and MediaTek persistent stores
+    mkdir /lenovocust 0771 system system
+    mkdir /lenovoraw 0771 system system
+    mkdir /mnt/vendor/persist 0771 system system
+    mkdir /mnt/vendor/nvdata 0771 system system
+    mkdir /mnt/vendor/nvcfg 0771 system system
+    mkdir /mnt/vendor/protect_f 0770 system shell
+    mkdir /mnt/vendor/protect_s 0770 system shell
+
+on init
+    # Block device symlinks expected by MT6835 and Lenovo HAL services
+    symlink /dev/block/by-name/lenovoraw /dev/block/lenovoraw
+    symlink /dev/block/by-name/lenovocust /dev/block/lenovocust
+    symlink /dev/block/by-name/nvram /dev/block/nvram
+    symlink /dev/block/by-name/proinfo /dev/block/proinfo
+    symlink /dev/block/by-name/para /dev/block/para
+    symlink /dev/block/by-name/misc /dev/block/misc
+    symlink /dev/block/by-name/frp /dev/block/persistent
+
+    # Display and ion memory device permissions
+    chown system graphics /dev/graphics/fb0
+    chmod 0660 /dev/graphics/fb0
+    chown system graphics /dev/ion
+    chmod 0666 /dev/ion
+
+on late-fs
+    # Mount vendor/persistent entries after first-stage mount and early boot setup
+    mount_all /vendor/etc/fstab.mt6835 --late
+
+on post-fs-data
+    # Vendor-owned data directories for TEE, NVRAM, audio, camera, and media
+    mkdir /data/vendor/nvram 0770 root system
+    mkdir /data/vendor/media 0770 mediacodec media
+    mkdir /data/vendor/camera 0770 cameraserver root
+    mkdir /data/vendor/audiohal 0770 audioserver audio
+    mkdir /data/vendor/thh 0770 system system
+
+    # Restore ownership and permissions on mounted persistent/custom directories
+    chown system system /mnt/vendor/persist
+    chmod 0771 /mnt/vendor/persist
+    chown system system /mnt/vendor/nvdata
+    chmod 0771 /mnt/vendor/nvdata
+    chown system system /mnt/vendor/nvcfg
+    chmod 0771 /mnt/vendor/nvcfg
+    chown system system /lenovocust
+    chmod 0771 /lenovocust
+
+    # Signal that modules and early storage setup are ready
+    setprop vendor.all.modules.ready 1
+
+on boot
+    # Display refresh rate and frame-rate defaults for TB336ZU (120Hz capable, 320dpi)
+    setprop ro.config.lgsi.default_refreshrate 90
+    setprop ro.surface_flinger.game_default_frame_rate_override 60
+
+    # Input/stylus sysfs permissions
+    chown system system /sys/class/input/input*
+    chmod 0660 /sys/class/input/input*/enabled
+
+# Beanpod (Microtrust) TEE daemon and trustlet initializer
+service teei_daemon /vendor/bin/teei_daemon
+    class core
+    user system
+    group system drmrpc
+    capabilities SYS_RAWIO BLOCK_SUSPEND
+    seclabel u:r:teei_daemon:s0
+
+service init_thh /vendor/bin/init_thh
+    class core
+    user system
+    group system
+    oneshot
+    seclabel u:r:init_thh:s0
+
+# NVRAM and Lenovo storage daemons
+service nvram_daemon /vendor/bin/nvram_daemon
+    class main
+    user root
+    group system nvram
+    capabilities SYS_ADMIN
+    seclabel u:r:nvram_daemon:s0
+
+service nvram_lenovo /vendor/bin/nvram_lenovo
+    class main
+    user system
+    group system nvram
+    oneshot
+    seclabel u:r:nvram_lenovo:s0
+
+# Lenovo hardware services
+service lenovo_keyboard /vendor/bin/hw/vendor.lenovo.hardware.keyboard-service
+    class hal
+    user system
+    group system input
+    seclabel u:r:hal_keyboard_lenovo:s0
+
+service lenovo_battery /vendor/bin/hw/vendor.lenovo.hardware.battery-service
+    class hal
+    user system
+    group system
+    seclabel u:r:hal_battery_lenovo:s0
+
+service lenovo_display /vendor/bin/hw/vendor.lenovo.hardware.display-service
+    class hal
+    user system
+    group system graphics
+    seclabel u:r:hal_display_lenovo:s0
+
+service lenovo_touchscreen /vendor/bin/hw/vendor.lenovo.hardware.touchscreen-service
+    class hal
+    user system
+    group system input
+    seclabel u:r:hal_touchscreen_lenovo:s0
+
+service lenovo_usb /vendor/bin/hw/vendor.lenovo.hardware.usb-service
+    class hal
+    user system
+    group system usb
+    seclabel u:r:hal_usb_lenovo:s0
+

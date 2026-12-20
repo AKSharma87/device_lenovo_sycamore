@@ -16,27 +16,17 @@ BUILD_BROKEN_DUP_RULES := true
 BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
 
 # Inline Kernel Build (Vendor kernel-5.15 + MediaTek external modules)
+TARGET_PREBUILT_KERNEL := $(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/kernel-5.15/arch/arm64/boot/Image.lz4
 BOARD_KERNEL_IMAGE_NAME := Image.lz4
-BOARD_VENDOR_KERNEL_MODULES += \
-    $(shell find $(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/staging -name "*.ko" 2>/dev/null)
-TARGET_KERNEL_SOURCE := kernel-5.15
-TARGET_KERNEL_ARCH := arm64
-TARGET_KERNEL_CLANG_COMPILE := true
-TARGET_KERNEL_CLANG_VERSION := r450784d
-TARGET_KERNEL_LLVM_BINUTILS := true
-TARGET_KERNEL_CROSS_COMPILE := aarch64-linux-gnu-
-TARGET_KERNEL_CONFIG := \
-    gki_defconfig \
-    mgk_64_k515_defconfig \
-    entry_level.config \
-    userdebug.config
 
 # Include custom inline build & external MediaTek module targets
 -include $(DEVICE_PATH)/kernel/mtk_inline_kernel.mk
 
-# Trigger inline kernel/module build before bootimage and vendor_dlkmimage
-$(INSTALLED_KERNEL_TARGET): mtk_kernel_build
-$(INSTALLED_VENDOR_DLKMIMAGE_TARGET): mtk_kernel_build
+# Bind inline build directly to the prebuilt kernel output path
+$(TARGET_PREBUILT_KERNEL): mtk_kernel_build
+
+# Populate vendor_dlkm modules from staged output if present (replace/extend with explicit .ko list if needed)
+BOARD_VENDOR_KERNEL_MODULES += $(wildcard $(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/staging/lib/modules/*/extra/*.ko)
 
 # Bootloader & Kernel (Linux 5.15 GKI, Android Boot Header v4)
 TARGET_BOOTLOADER_BOARD_NAME := sycamore
@@ -44,23 +34,19 @@ TARGET_NO_BOOTLOADER := true
 TARGET_NO_KERNEL := false
 TARGET_NO_RECOVERY := false
 BOARD_USES_RECOVERY_AS_BOOT := false
+BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT := true
+BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 
-BOARD_BOOT_HEADER_VERSION := 4
+BOARD_BOOTIMG_HEADER_VERSION := 4
 BOARD_KERNEL_CMDLINE := bootopt=beta buildvariant=user
 BOARD_KERNEL_BASE := 0x40078000
-BOARD_KERNEL_PAGESIZE := 2048
+BOARD_KERNEL_PAGESIZE := 4096
 BOARD_KERNEL_OFFSET := 0x00008000
 BOARD_RAMDISK_OFFSET := 0x07c08000
 BOARD_TAGS_OFFSET := 0x07c08000
 BOARD_DTB_OFFSET := 0x07c08000
 
-BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION)
-BOARD_MKBOOTIMG_ARGS += --base $(BOARD_KERNEL_BASE)
-BOARD_MKBOOTIMG_ARGS += --pagesize $(BOARD_KERNEL_PAGESIZE)
-BOARD_MKBOOTIMG_ARGS += --kernel_offset $(BOARD_KERNEL_OFFSET)
-BOARD_MKBOOTIMG_ARGS += --ramdisk_offset $(BOARD_RAMDISK_OFFSET)
-BOARD_MKBOOTIMG_ARGS += --tags_offset $(BOARD_TAGS_OFFSET)
-BOARD_MKBOOTIMG_ARGS += --dtb_offset $(BOARD_DTB_OFFSET)
+BOARD_MKBOOTIMG_ARGS := --header_version $(BOARD_BOOTIMG_HEADER_VERSION)
 
 # Partitions & Filesystems (Virtual A/B, erofs logical partitions, f2fs userdata)
 AB_OTA_UPDATER := true
@@ -174,4 +160,3 @@ WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true
 
 # Inherit vendor board configuration
 -include vendor/lenovo/sycamore/BoardConfigVendor.mk
-

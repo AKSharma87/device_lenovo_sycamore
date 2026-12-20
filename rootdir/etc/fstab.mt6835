@@ -1,0 +1,26 @@
+# Android fstab file for Lenovo TB336ZU (sycamore / MT6835)
+# Logical partitions (erofs, Virtual A/B, first-stage mount)
+system                                       /system               erofs     ro                                        wait,slotselect,avb=vbmeta_system,logical,first_stage_mount,avb_keys=/avb/q-gsi.avbpubkey:/avb/r-gsi.avbpubkey:/avb/s-gsi.avbpubkey:/avb/t-gsi.avbpubkey
+system_ext                                   /system_ext           erofs     ro                                        wait,slotselect,avb=vbmeta_system,logical,first_stage_mount
+vendor                                       /vendor               erofs     ro                                        wait,slotselect,avb=vbmeta_vendor,logical,first_stage_mount
+product                                      /product              erofs     ro                                        wait,slotselect,avb=vbmeta_system,logical,first_stage_mount
+vendor_dlkm                                  /vendor_dlkm          erofs     ro                                        wait,slotselect,avb=vbmeta_vendor,logical,first_stage_mount
+odm_dlkm                                     /odm_dlkm             erofs     ro                                        wait,slotselect,avb=vbmeta_vendor,logical,first_stage_mount
+system_dlkm                                  /system_dlkm          erofs     ro                                        wait,slotselect,avb=vbmeta_system,logical,first_stage_mount
+
+# Lenovo & MediaTek persistent/raw/custom partitions
+/dev/block/by-name/lenovocust                /lenovocust           ext4      noatime,nosuid,nodev,noauto_da_alloc,errors=remount-ro wait,check,first_stage_mount
+/dev/block/by-name/lenovoraw                 /lenovoraw            emmc      defaults                                  defaults
+/dev/block/by-name/nvdata                    /mnt/vendor/nvdata    ext4      noatime,nosuid,nodev,noauto_da_alloc,discard wait,check,wait_for_prop:vendor.all.modules.ready=1
+/dev/block/by-name/nvcfg                     /mnt/vendor/nvcfg     ext4      noatime,nosuid,nodev,noauto_da_alloc,discard wait,check,wait_for_prop:vendor.all.modules.ready=1
+/dev/block/by-name/protect1                  /mnt/vendor/protect_f ext4      noatime,nosuid,nodev,noauto_da_alloc,discard wait,check,wait_for_prop:vendor.all.modules.ready=1
+/dev/block/by-name/protect2                  /mnt/vendor/protect_s ext4      noatime,nosuid,nodev,noauto_da_alloc,discard wait,check,wait_for_prop:vendor.all.modules.ready=1
+/dev/block/by-name/persist                   /mnt/vendor/persist   ext4      noatime,nosuid,nodev,noauto_da_alloc,discard wait,check,wait_for_prop:vendor.all.modules.ready=1
+
+# Metadata & Userdata (F2FS with file-based encryption + keymint)
+/dev/block/by-name/metadata                  /metadata             f2fs      noatime,nosuid,nodev,discard              wait,check,formattable,first_stage_mount
+/dev/block/by-name/userdata                  /data                 f2fs      noatime,nosuid,nodev,discard,noinline_data_ufs,fsync_mode=nobarrier wait,check,formattable,quota,reservedsize=128M,checkpoint=fs,fileencryption=aes-256-xts:aes-256-cts:v2+inlinecrypt_optimized,keydirectory=/metadata/vold/metadata_encryption,latemount
+
+# Misc & FRP
+/dev/block/by-name/misc                      /misc                 emmc      defaults                                  defaults
+/dev/block/by-name/frp                       /persistent           emmc      defaults                                  defaults
